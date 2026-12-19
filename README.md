@@ -270,9 +270,12 @@ Component scripts run in the browser and must handle Quartz's SPA navigation. Ke
 
 1. **Use `@ts-nocheck`** - Client scripts run in a different context than build-time code
 2. **Listen to `nav` event** - Fires after each page navigation (including initial load)
-3. **Listen to `prenav` event** - Fires before navigation, use for saving state
-4. **Use `window.addCleanup()`** - Register cleanup functions for event listeners
-5. **Use `fetchData` global** - Access page metadata via the `fetchData` promise (handles base path correctly)
+3. **Listen to `render` event** - Fires when content changes in place (e.g. after encrypted-pages decrypts a page). Set up only what isn't set up yet: `nav` and `render` can both reach the same element, and binding it again makes each click run twice
+4. **Listen to `popover` event** (Quartz 5.6+) - Fires when a popover preview of another page is added; set up only inside `event.detail.element`. Previews stay in the page across navigations and can nest. Declare it under `quartz.capabilities.optional.events` in `package.json`
+5. **Listen to `prenav` event** - Fires before navigation, use for saving state
+6. **Use `window.addCleanup()`** - Register cleanup functions for event listeners
+7. **Use `fetchData` global** - Access page metadata via the `fetchData` promise (handles base path correctly)
+8. **Offline builds** (Quartz 5.6+) - A site built with `--offline` sets `window.quartzOffline` and has no SPA navigation, popovers or prefetching; don't rely on `prenav` or `popover` firing
 
 See `src/components/scripts/example.inline.ts` for a complete example with all patterns.
 
